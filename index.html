@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rangeen - Veg & Non-Veg Family Restaurant</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * { font-family: 'Poppins', sans-serif; }
+        .gradient-bg { background: linear-gradient(135deg, #ff6b35 0%, #f7931e 50%, #ff4757 100%); }
+        .glass { background: rgba(255,255,255,0.95); backdrop-filter: blur(10px); }
+        .menu-card:hover { transform: translateY(-4px); box-shadow: 0 12px 24px rgba(0,0,0,0.15); }
+        .menu-card { transition: all 0.3s ease; }
+        .cart-slide { transition: transform 0.3s ease; }
+        .category-btn.active { background: linear-gradient(135deg, #ff6b35, #ff4757); color: white; }
+        .hide-scroll::-webkit-scrollbar { display: none; }
+        .floating-btn { animation: bounce 2s infinite; }
+        @keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+        .pulse { animation: pulse 2s infinite; }
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.7; } }
+    </style>
+</head>
+<body class="bg-gray-50">
+
+<div id="app"></div>
+
+<script>
+// COMPLETE MENU DATA
+const menuData = {
+    "Starter / Soups": [
+        { name: "Tomato Soup", price: 100, veg: true },
+        { name: "Veg Clear Soup", price: 100, veg: true },
+        { name: "Veg Sweet Corn Soup", price: 100, veg: true },
+        { name: "Veg Manchow Soup", price: 90, veg: true },
+        { name: "Cream Of Chicken Soup", price: 100, veg: false },
+        { name: "Chicken Clear Soup", price: 100, veg: false },
+        { name: "Chicken Manchow Soup", price: 100, veg: false },
+        { name: "Chicken Hot & Sour Soup", price: 100, veg: false },
+        { name: "Gobi Manchurian", price: 150, veg: true },
+        { name: "Veg Manchurian Dry", price: 150, veg: true },
+        { name: "Paneer Chilly Dry", price: 180, veg: true },
+        { name: "Paneer Chilly Gravy", price: 220, veg: true },
+        { name: "Paneer Tikka Dry", price: 230, veg: true },
+        { name: "Chicken Chilly Gravy", price: 220, veg: false },
+        { name: "Chicken Manchurian Dry", price: 180, veg: false },
+        { name: "Chicken Tikka Dry", price: 230, veg: false },
+        { name: "Tandoori Chicken Half", price: 190, veg: false },
+        { name: "Veg Hara Bhara Kabab", price: 200, veg: true },
+        { name: "Chicken Lollipop (6 pcs)", price: 170, veg: false },
+        { name: "Chicken 65", price: 180, veg: false },
+        { name: "Chicken Crispy", price: 180, veg: false },
+        { name: "Veg Crispy", price: 160, veg: true },
+        { name: "Veg 65", price: 160, veg: true },
+        { name: "Paneer 65", price: 160, veg: true },
+        { name: "Mushroom Crispy Chilly", price: 170, veg: true }
+    ],
+    "Papad / Salad / Raita": [
+        { name: "Roasted Papad", price: 20, veg: true },
+        { name: "Masala Papad", price: 40, veg: true },
+        { name: "Fry Papad", price: 30, veg: true },
+        { name: "Green Salad", price: 60, veg: true },
+        { name: "Veg Raita", price: 60, veg: true },
+        { name: "Boondi Raita", price: 70, veg: true },
+        { name: "Onion Raita", price: 50, veg: true }
+    ],
+    "Veg Main Course": [
+        { name: "Alu Mutter", price: 150, veg: true },
+        { name: "Alu Gobi", price: 150, veg: true },
+        { name: "Alu Jeera", price: 140, veg: true },
+        { name: "Baingan Masala", price: 150, veg: true },
+        { name: "Baigan Bhartha", price: 150, veg: true },
+        { name: "Bhendi Fry", price: 150, veg: true },
+        { name: "Bhendi Masala", price: 160, veg: true },
+        { name: "Chana Masala", price: 160, veg: true },
+        { name: "Dal Fry", price: 120, veg: true },
+        { name: "Dal Tadka", price: 130, veg: true },
+        { name: "Kaju Masala", price: 220, veg: true },
+        { name: "Kaju Paneer", price: 220, veg: true },
+        { name: "Kaju Mutter", price: 200, veg: true },
+        { name: "Mix Veg", price: 150, veg: true },
+        { name: "Malai Kofta", price: 170, veg: true },
+        { name: "Methi Malai Kofta", price: 160, veg: true },
+        { name: "Mushroom Kadai", price: 150, veg: true },
+        { name: "Mushroom Tawa", price: 150, veg: true },
+        { name: "Mushroom Hyderabadi", price: 160, veg: true },
+        { name: "Palak Paneer", price: 160, veg: true },
+        { name: "Paneer Toofani", price: 180, veg: true },
+        { name: "Paneer Handi", price: 250, priceVariants: "250 / 400", veg: true },
+        { name: "Paneer Kadai", price: 170, veg: true },
+        { name: "Paneer Kofta", price: 170, veg: true },
+        { name: "Paneer Hyderabadi", price: 160, veg: true },
+        { name: "Paneer Bhurji", price: 160, veg: true },
+        { name: "Paneer Mutter", price: 150, veg: true },
+        { name: "Paneer Mushroom", price: 150, veg: true },
+        { name: "Paneer Rajwadi", price: 170, veg: true },
+        { name: "Paneer Kolhapuri", price: 170, veg: true },
+        { name: "Paneer Tikka Masala", price: 160, veg: true },
+        { name: "Paneer Butter Masala", price: 160, veg: true },
+        { name: "Paneer Rampuri", price: 180, veg: true },
+        { name: "Paneer Maratha", price: 160, veg: true },
+        { name: "Paneer Tawa", price: 160, veg: true },
+        { name: "Paneer Methi Masala", price: 160, veg: true },
+        { name: "Shev Bhaji", price: 150, veg: true },
+        { name: "Veg Jaipuri", price: 160, veg: true },
+        { name: "Veg Kolhapuri", price: 160, veg: true },
+        { name: "Veg Makhanwala", price: 150, veg: true },
+        { name: "Veg Bhoona", price: 160, veg: true },
+        { name: "Veg Tawa", price: 150, veg: true },
+        { name: "Veg Handi", price: 220, priceVariants: "220 / 350", veg: true },
+        { name: "Veg Kadai", price: 150, veg: true },
+        { name: "Veg Maratha", price: 160, priceVariants: "160 / 250 / 420", veg: true },
+        { name: "Veg Rampuri", price: 170, veg: true },
+        { name: "Veg Kofta", price: 170, veg: true }
+    ],
+    "Chicken Main Course": [
+        { name: "Chicken Akbari", price: 170, veg: false },
+        { name: "Chicken Masala", price: 150, veg: false },
+        { name: "Chicken Kadai", price: 160, veg: false },
+        { name: "Chicken Hyderabadi", price: 160, veg: false },
+        { name: "Chicken Kolhapuri", price: 160, veg: false },
+        { name: "Chicken Adraki", price: 160, veg: false },
+        { name: "Chicken Fry", price: 150, veg: false },
+        { name: "Chicken Do Pyaza", price: 160, veg: false },
+        { name: "Chicken Kali Mirchi", price: 180, veg: false },
+        { name: "Chicken Moghlai", price: 180, veg: false },
+        { name: "Chicken Chilly Masala", price: 160, veg: false },
+        { name: "Chicken Sukka", price: 200, veg: false },
+        { name: "Chicken Malwani", price: 280, priceVariants: "280 / 500", veg: false },
+        { name: "Chicken Murg Masala", price: 300, priceVariants: "300 / 550", veg: false },
+        { name: "Chicken Egg Masala", price: 200, priceVariants: "200 / 350 / 550", veg: false },
+        { name: "Chicken Handi Kurma Mughlai", price: 160, veg: false },
+        { name: "Extra Gravy", price: 80, veg: false }
+    ],
+    "Boneless Chicken": [
+        { name: "Butter Chicken", price: 200, priceVariants: "200 / 300 / 500", veg: false },
+        { name: "Delhi Butter Chicken", price: 200, priceVariants: "200 / 300 / 500", veg: false },
+        { name: "Chicken Patiyala", price: 200, veg: false },
+        { name: "Chicken Maharaja", price: 200, veg: false },
+        { name: "Chicken Rampuri", price: 200, veg: false },
+        { name: "Chicken Maratha", price: 180, veg: false },
+        { name: "Chicken Himalaya", price: 180, veg: false },
+        { name: "Chicken Tawa Masala", price: 200, veg: false },
+        { name: "Chicken Bhoona", price: 200, veg: false },
+        { name: "Chicken Tikka Masala", price: 200, veg: false },
+        { name: "Chicken Afghani", price: 200, veg: false },
+        { name: "Chicken Toofani", price: 200, veg: false },
+        { name: "Chicken Dilruba", price: 200, veg: false },
+        { name: "Chicken Kheema Masala", price: 200, veg: false }
+    ],
+    "Sea Food": [
+        { name: "Bangda Masala", price: 150, veg: false },
+        { name: "Bangda Fry", price: 100, priceVariants: "100 / 180", veg: false },
+        { name: "Surmai Curry", price: 280, veg: false },
+        { name: "Surmai Masala", price: 230, veg: false },
+        { name: "Surmai Fry", price: 200, veg: false }
+    ],
+    "Mutton Main Course": [
+        { name: "Mutton Handi", price: 350, priceVariants: "350 / 600", veg: false },
+        { name: "Mutton Malwani", price: 350, priceVariants: "350 / 600", veg: false },
+        { name: "Mutton Kadai", price: 220, veg: false },
+        { name: "Mutton Do Pyaza", price: 220, veg: false },
+        { name: "Mutton Adraki", price: 220, veg: false },
+        { name: "Mutton Kali Miri", price: 220, veg: false },
+        { name: "Mutton Sukka", price: 250, veg: false },
+        { name: "Mutton Chilly Masala", price: 230, veg: false },
+        { name: "Mutton Kolhapuri", price: 230, veg: false },
+        { name: "Mutton Hyderabadi", price: 220, veg: false },
+        { name: "Mutton Kheema Masala", price: 250, veg: false },
+        { name: "Mutton Maratha", price: 220, veg: false },
+        { name: "Mutton Masala", price: 230, veg: false },
+        { name: "Mutton Rampuri", price: 250, veg: false },
+        { name: "Mutton Fry", price: 220, veg: false }
+    ],
+    "Egg Dishes": [
+        { name: "Egg Maratha", price: 140, veg: false },
+        { name: "Egg Chilly", price: 120, veg: false },
+        { name: "Egg Fry", price: 120, veg: false },
+        { name: "Egg Masala", price: 120, veg: false },
+        { name: "Egg Curry", price: 100, veg: false },
+        { name: "Egg Omelette", price: 70, veg: false },
+        { name: "Egg Bhurji", price: 80, veg: false }
+    ],
+    "Tandoori Roti": [
+        { name: "Roti", price: 18, veg: true },
+        { name: "Butter Roti", price: 25, veg: true },
+        { name: "Naan", price: 40, veg: true },
+        { name: "Butter Naan", price: 45, veg: true },
+        { name: "Garlic Naan", price: 50, veg: true },
+        { name: "Paratha", price: 35, veg: true },
+        { name: "Butter Paratha", price: 40, veg: true },
+        { name: "Kulcha", price: 35, veg: true },
+        { name: "Butter Kulcha", price: 35, veg: true },
+        { name: "Chapati", price: 12, veg: true },
+        { name: "Butter Chapati", price: 15, veg: true },
+        { name: "Wheat Roti", price: 20, veg: true },
+        { name: "Wheat Butter Roti", price: 25, veg: true }
+    ],
+    "Paratha": [
+        { name: "Alu Paratha", price: 80, veg: true },
+        { name: "Gobi Paratha", price: 80, veg: true },
+        { name: "Paneer Paratha", price: 100, veg: true },
+        { name: "Methi Paratha", price: 80, veg: true },
+        { name: "Cheese Alu Paratha", price: 100, veg: true },
+        { name: "Veg Stuff Paratha", price: 90, veg: true },
+        { name: "Egg Paratha", price: 90, veg: false }
+    ],
+    "Veg Rice / Biryani": [
+        { name: "Veg Biryani", price: 150, veg: true },
+        { name: "Veg Hyderabadi Biryani", price: 160, veg: true },
+        { name: "Dal Biryani", price: 130, veg: true },
+        { name: "Rajma Biryani", price: 160, veg: true },
+        { name: "Veg Pulav", price: 140, veg: true },
+        { name: "Mushroom Pulav", price: 150, veg: true },
+        { name: "Kaju Pulav", price: 200, veg: true },
+        { name: "Paneer Pulav", price: 170, veg: true },
+        { name: "Veg Tawa Pulav", price: 150, veg: true },
+        { name: "Peas Pulav", price: 150, veg: true },
+        { name: "Plain Rice", price: 50, priceVariants: "50 / 90", veg: true },
+        { name: "Jeera Rice", price: 70, priceVariants: "70 / 120", veg: true },
+        { name: "Dal Rice", price: 70, priceVariants: "70 / 120", veg: true },
+        { name: "Khichadi Kadi Rice", price: 80, priceVariants: "80 / 130", veg: true },
+        { name: "Lemon Rice", price: 180, veg: true },
+        { name: "Curd Rice", price: 120, veg: true },
+        { name: "Palak Khichadi", price: 90, priceVariants: "90 / 150", veg: true }
+    ],
+    "Non Veg Biryani": [
+        { name: "Mutton Biryani", price: 300, veg: false },
+        { name: "Mutton Hyderabadi Biryani", price: 300, veg: false },
+        { name: "Chicken Biryani", price: 170, veg: false },
+        { name: "Chicken Boneless Biryani", price: 180, veg: false },
+        { name: "Chicken Hyderabadi Biryani", price: 180, veg: false },
+        { name: "Egg Biryani", price: 150, veg: false },
+        { name: "Egg Pulav", price: 150, veg: false },
+        { name: "Chicken Pulav", price: 170, veg: false }
+    ],
+    "Chinese Rice / Noodles": [
+        { name: "Veg Hakka Noodles", price: 120, priceVariants: "80 / 120", veg: true },
+        { name: "Veg Schezwan Noodles", price: 130, priceVariants: "80 / 130", veg: true },
+        { name: "Veg Singapuri Noodles", price: 130, priceVariants: "80 / 130", veg: true },
+        { name: "Veg Fried Rice", price: 130, priceVariants: "80 / 130", veg: true },
+        { name: "Veg Schezwan Rice", price: 130, priceVariants: "80 / 130", veg: true },
+        { name: "Veg Triple Fried Rice", price: 180, veg: true },
+        { name: "Veg Hong Kong Noodles", price: 120, priceVariants: "80 / 120", veg: true },
+        { name: "Egg Fried Rice", price: 120, priceVariants: "80 / 120", veg: false },
+        { name: "Chicken Fried Rice", price: 130, priceVariants: "80 / 130", veg: false },
+        { name: "Chicken Schezwan Rice", price: 130, priceVariants: "80 / 130", veg: false },
+        { name: "Chicken Singapuri Rice", price: 130, priceVariants: "80 / 130", veg: false },
+        { name: "Chicken Triple", price: 180, veg: false },
+        { name: "Chicken Hakka Noodles", price: 130, priceVariants: "80 / 130", veg: false },
+        { name: "Chicken Schezwan Noodles", price: 130, priceVariants: "80 / 130", veg: false },
+        { name: "Chicken Singapuri Noodles", price: 130, priceVariants: "80 / 130", veg: false }
+    ],
+    "Thali": [
+        { name: "Veg Thali", price: 80, veg: true },
+        { name: "Punjabi Thali", price: 150, priceVariants: "100 / 150", veg: true },
+        { name: "Bangda Thali", price: 220, veg: false },
+        { name: "Bangda Fry Thali", price: 250, veg: false },
+        { name: "Chicken Thali", price: 170, veg: false },
+        { name: "Chicken Fry Thali", price: 180, veg: false },
+        { name: "Chicken Chilly Thali", price: 180, veg: false },
+        { name: "Chicken Sukka Thali", price: 250, veg: false },
+        { name: "Egg Thali", price: 150, veg: false },
+        { name: "Egg Fry Thali", price: 160, veg: false },
+        { name: "Egg Chilly Thali", price: 160, veg: false },
+        { name: "Egg Bhurji Thali", price: 150, veg: false },
+        { name: "Mutton Thali", price: 280, veg: false },
+        { name: "Mutton Fry Thali", price: 280, veg: false },
+        { name: "Tandoori Thali", price: 250, veg: false },
+        { name: "Surmai Thali", price: 350, veg: false }
+    ],
+    "Beverages": [
+        { name: "Lassi", price: 50, veg: true },
+        { name: "Butter Milk", price: 25, veg: true },
+        { name: "Fresh Lime Water", price: 25, veg: true },
+        { name: "Fresh Lime Soda", price: 50, veg: true },
+        { name: "Mineral Water", price: 25, veg: true },
+        { name: "Cold Drinks (200ml)", price: 20, veg: true }
+    ],
+    "Veg Combo": [
+        { name: "Paneer Tikka Masala + 2 Roti + Rice", price: 150, veg: true },
+        { name: "Paneer Maratha + 2 Roti + Rice", price: 150, veg: true },
+        { name: "Shev Bhaji + 2 Roti + Rice", price: 150, veg: true },
+        { name: "Veg Maratha + 2 Roti + Rice", price: 150, veg: true },
+        { name: "Veg Kolhapuri + 2 Roti + Rice", price: 150, veg: true },
+        { name: "Mix Veg + 2 Roti + Rice", price: 150, veg: true }
+    ],
+    "Non Veg Combo": [
+        { name: "Chicken Maratha + 2 Roti + Rice", price: 180, veg: false },
+        { name: "Chicken Kolhapuri + 2 Roti + Rice", price: 170, veg: false },
+        { name: "Chicken Kadai + 2 Roti + Rice", price: 170, veg: false },
+        { name: "Chicken Masala + 2 Roti + Rice", price: 150, veg: false },
+        { name: "Chicken Dopiaza + 2 Roti + Rice", price: 160, veg: false },
+        { name: "Butter Chicken + 2 Roti + Rice", price: 180, veg: false },
+        { name: "Egg Curry + 2 Roti + Rice", price: 110, veg: false }
+    ]
+};
+
+// App State
+let cart = [];
+let cartOpen = false;
+let filter = 'all';
+let checkoutOpen = false;
+let orderPlaced = false;
+
+// Helper functions
+function getCartTotal() {
+    return cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+}
+
+function getCartCount() {
+    return cart.reduce((sum, item) => sum + item.quantity, 0);
+}
+
+function addToCart(item) {
+    const existing = cart.find(c => c.name === item.name);
+    if (existing) {
+        existing.quantity += 1;
+    } else {
+        cart.push({ ...item, quantity: 1 });
+    }
+    render();
+}
+
+function updateQuantity(name, delta) {
+    const item = cart.find(c => c.name === name);
+    if (item) {
+        item.quantity += delta;
+        if (item.quantity <= 0) {
+            cart = cart.filter(c => c.name !== name);
+        }
+    }
+    render();
+}
+
+function removeFromCart(name) {
+    cart = cart.filter(c => c.name !== name);
+    render();
+}
+
+function toggleCart() {
+    cartOpen = !cartOpen;
+    render();
+}
+
+function setFilter(f) {
+    filter = f;
+    render();
+}
+
+function openCheckout() {
+    checkoutOpen = true;
+    render();
+}
+
+function closeCheckout() {
+    checkoutOpen = false;
+    render();
+}
+
+function placeOrder() {
+    orderPlaced = true;
+    render();
+    setTimeout(() => {
+        cart = [];
+        orderPlaced = false;
+        checkoutOpen = false;
+        cartOpen = false;
+        render();
+    }, 3000);
+}
+
+function scrollToCategory(cat) {
+    const el = document.getElementById('cat-' + cat.replace(/[^a-zA-Z0-9]/g, ''));
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function scrollToSection(id) {
+    const el = document.getElementById(id);
+    if (el) el.scrollIntoView({ behavior: 'smooth' });
+}
+
+function getFilteredMenu() {
+    const filtered = {};
+    for (const [cat, items] of Object.entries(menuData)) {
+        const filteredItems = items.filter(item => {
+            if (filter === 'all') return true;
+            if (filter === 'veg') return item.veg;
+            if (filter === 'nonveg') return !item.veg;
+            return true;
+        });
+        if (filteredItems.length > 0) {
+            filtered[cat] = filteredItems;
+        }
+    }
+    return filtered;
+}
+
+function orderViaWhatsApp() {
+    if (cart.length === 0) return;
+    let message = "🍽️ *New Order from Rangeen Website*\n\n";
+    cart.forEach(item => {
+        message += `• ${item.name} x${item.quantity} - ₹${item.price * item.quantity}\n`;
+    });
+    message += `\n*Total: ₹${getCartTotal()}*`;
+    message += "\n\nPlease confirm my order. Thank you!";
+    const encoded = encodeURIComponent(message);
+    window.open(`https://wa.me/918888852929?text=${encoded}`, '_blank');
+}
+
+// Main render function
+function render() {
+    const categories = Object.keys(menuData);
+    const filteredMenu = getFilteredMenu();
+    
+    document.getElementById('app').innerHTML = `
+        <!-- Navigation -->
+        <nav class="fixed top-0 left-0 right-0 z-50 glass shadow-lg">
+            <div class="max-w-7xl mx-auto px-4 py-3">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-2">
+                        <div class="w-10 h-10 gradient-bg rounded-full flex items-center justify-center">
+                            <span class="text-white text-xl">🍛</span>
+                        </div>
+                        <div>
+                            <h1 class="text-xl font-bold bg-gradient-to-r from-orange-500 to-red-500 bg-clip-text text-transparent">Rangeen</h1>
+                            <p class="text-xs text-gray-500">Family Restaurant</p>
+                        </div>
+                    </div>
+                    <div class="hidden md:flex items-center gap-6">
+                        <button onclick="scrollToSection('home')" class="text-gray-700 hover:text-orange-500 font-medium">Home</button>
+                        <button onclick="scrollToSection('menu')" class="text-gray-700 hover:text-orange-500 font-medium">Menu</button>
+                        <button onclick="scrollToSection('about')" class="text-gray-700 hover:text-orange-500 font-medium">About</button>
+                        <button onclick="scrollToSection('contact')" class="text-gray-700 hover:text-orange-500 font-medium">Contact</button>
+                    </div>
+                    <button onclick="toggleCart()" class="relative bg-orange-500 text-white px-4 py-2 rounded-full flex items-center gap-2 hover:bg-orange-600 transition">
+                        🛒 Cart
+                        ${getCartCount() > 0 ? `<span class="absolute -top-2 -right-2 bg-red-500 text-white text-xs w-6 h-6 rounded-full flex items-center justify-center">${getCartCount()}</span>` : ''}
+                    </button>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Hero Section -->
+        <section id="home" class="gradient-bg pt-24 pb-16 px-4">
+            <div class="max-w-7xl mx-auto text-center text-white">
+                <div class="inline-block bg-white/20 backdrop-blur-sm px-4 py-2 rounded-full mb-4 pulse">
+                    🚚 FREE HOME DELIVERY
+                </div>
+                <h1 class="text-4xl md:text-6xl font-bold mb-4">Rangeen</h1>
+                <p class="text-lg md:text-xl mb-2">Veg & Non-Veg Family Restaurant</p>
+                <p class="text-white/80 mb-8">Punjabi • Tandoori • Biryani • Seafood • Chinese</p>
+                <div class="flex flex-wrap justify-center gap-4 mb-8">
+                    <button onclick="scrollToSection('menu')" class="bg-white text-orange-500 px-8 py-3 rounded-full font-bold hover:bg-gray-100 transition flex items-center gap-2">
+                        📜 View Menu
+                    </button>
+                    <a href="tel:8888852929" class="bg-green-500 text-white px-8 py-3 rounded-full font-bold hover:bg-green-600 transition flex items-center gap-2">
+                        📞 Call Now
+                    </a>
+                </div>
+                <div class="flex flex-wrap justify-center gap-6 text-sm">
+                    <div class="flex items-center gap-2">
+                        <span class="text-2xl">🍽️</span>
+                        <span>230+ Dishes</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="text-2xl">⏱️</span>
+                        <span>15-20 Min Delivery</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="text-2xl">💳</span>
+                        <span>Online Payment</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Menu Section -->
+        <section id="menu" class="py-12 px-4">
+            <div class="max-w-7xl mx-auto">
+                <h2 class="text-3xl font-bold text-center mb-2">Our Menu</h2>
+                <p class="text-gray-500 text-center mb-8">Delicious food, authentic taste</p>
+                
+                <!-- Filter Buttons -->
+                <div class="flex justify-center gap-3 mb-6">
+                    <button onclick="setFilter('all')" class="px-6 py-2 rounded-full font-medium transition ${filter === 'all' ? 'bg-gradient-to-r from-orange-500 to-red-500 text-white' : 'bg-gray-200 text-gray-700 hover:bg-gray-300'}">All</button>
+                    <button onclick="setFilter('veg')" class="px-6 py-2 rounded-full font-medium transition flex items-center gap-2 ${filter === 'veg' ? 'bg-green-500 text-white' : 'bg-gray-200 text-gray-700 hover:bg-gray-300'}">
+                        <span class="w-3 h-3 bg-green-500 border-2 border-green-700 rounded-sm ${filter === 'veg' ? 'bg-white border-white' : ''}"></span> Veg
+                    </button>
+                    <button onclick="setFilter('nonveg')" class="px-6 py-2 rounded-full font-medium transition flex items-center gap-2 ${filter === 'nonveg' ? 'bg-red-500 text-white' : 'bg-gray-200 text-gray-700 hover:bg-gray-300'}">
+                        <span class="w-3 h-3 bg-red-500 border-2 border-red-700 rounded-sm ${filter === 'nonveg' ? 'bg-white border-white' : ''}"></span> Non-Veg
+                    </button>
+                </div>
+
+                <!-- Category Navigation -->
+                <div class="flex gap-2 overflow-x-auto pb-4 mb-8 hide-scroll">
+                    ${Object.keys(filteredMenu).map(cat => `
+                        <button onclick="scrollToCategory('${cat}')" class="flex-shrink-0 px-4 py-2 bg-white border border-gray-200 rounded-full text-sm font-medium hover:border-orange-500 hover:text-orange-500 transition">
+                            ${cat}
+                        </button>
+                    `).join('')}
+                </div>
+
+                <!-- Menu Items -->
+                ${Object.entries(filteredMenu).map(([category, items]) => `
+                    <div id="cat-${category.replace(/[^a-zA-Z0-9]/g, '')}" class="mb-10">
+                        <h3 class="text-2xl font-bold mb-4 flex items-center gap-2">
+                            <span class="w-2 h-8 bg-gradient-to-b from-orange-500 to-red-500 rounded-full"></span>
+                            ${category}
+                        </h3>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+                            ${items.map(item => `
+                                <div class="menu-card bg-white rounded-xl p-4 shadow-md border border-gray-100">
+                                    <div class="flex justify-between items-start mb-3">
+                                        <div class="flex-1">
+                                            <div class="flex items-center gap-2 mb-1">
+                                                <span class="w-4 h-4 border-2 ${item.veg ? 'border-green-500' : 'border-red-500'} rounded-sm flex items-center justify-center">
+                                                    <span class="w-2 h-2 rounded-full ${item.veg ? 'bg-green-500' : 'bg-red-500'}"></span>
+                                                </span>
+                                                <span class="font-semibold text-gray-800">${item.name}</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="flex items-center justify-between">
+                                        <div>
+                                            <span class="text-xl font-bold text-orange-500">₹${item.price}</span>
+                                            ${item.priceVariants ? `<span class="text-xs text-gray-400 block">₹${item.priceVariants}</span>` : ''}
+                                        </div>
+                                        <button onclick='addToCart(${JSON.stringify(item).replace(/'/g, "\\'")})' class="bg-gradient-to-r from-orange-500 to-red-500 text-white px-4 py-2 rounded-lg text-sm font-medium hover:shadow-lg transition flex items-center gap-1">
+                                            + Add
+                                        </button>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `).join('')}
+            </div>
+        </section>
+
+        <!-- About Section -->
+        <section id="about" class="py-16 px-4 bg-gradient-to-br from-orange-50 to-red-50">
+            <div class="max-w-7xl mx-auto">
+                <h2 class="text-3xl font-bold text-center mb-12">About Rangeen</h2>
+                <div class="grid md:grid-cols-3 gap-8 mb-12">
+                    <div class="bg-white p-6 rounded-2xl shadow-lg text-center">
+                        <div class="text-4xl mb-4">🍳</div>
+                        <h3 class="font-bold text-lg mb-2">Fresh Cooking</h3>
+                        <p class="text-gray-600 text-sm">Every dish prepared fresh with authentic spices</p>
+                    </div>
+                    <div class="bg-white p-6 rounded-2xl shadow-lg text-center">
+                        <div class="text-4xl mb-4">🚚</div>
+                        <h3 class="font-bold text-lg mb-2">Free Delivery</h3>
+                        <p class="text-gray-600 text-sm">Quick delivery within 15-20 minutes</p>
+                    </div>
+                    <div class="bg-white p-6 rounded-2xl shadow-lg text-center">
+                        <div class="text-4xl mb-4">💯</div>
+                        <h3 class="font-bold text-lg mb-2">Quality Food</h3>
+                        <p class="text-gray-600 text-sm">Best ingredients for best taste</p>
+                    </div>
+                </div>
+                <div class="bg-white p-6 rounded-2xl shadow-lg">
+                    <h3 class="font-bold text-lg mb-4 flex items-center gap-2">📋 Important Notes</h3>
+                    <ul class="grid md:grid-cols-2 gap-3 text-sm text-gray-700">
+                        <li class="flex items-start gap-2"><span class="text-orange-500">•</span> All Kolhapuri dishes ₹10 extra</li>
+                        <li class="flex items-start gap-2"><span class="text-orange-500">•</span> Rice parcel charge ₹5 extra</li>
+                        <li class="flex items-start gap-2"><span class="text-orange-500">•</span> Order execution time 15-20 minutes</li>
+                        <li class="flex items-start gap-2"><span class="text-orange-500">•</span> Order once placed will not be cancelled</li>
+                        <li class="flex items-start gap-2"><span class="text-orange-500">•</span> We accept all online payments</li>
+                        <li class="flex items-start gap-2"><span class="text-orange-500">•</span> Bulk orders & monthly mess available</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- Contact Section -->
+        <section id="contact" class="py-16 px-4">
+            <div class="max-w-7xl mx-auto">
+                <h2 class="text-3xl font-bold text-center mb-12">Contact Us</h2>
+                <div class="grid md:grid-cols-2 gap-8">
+                    <div class="bg-gradient-to-br from-orange-500 to-red-500 p-8 rounded-2xl text-white">
+                        <h3 class="text-2xl font-bold mb-6">📞 For Free Home Delivery</h3>
+                        <div class="space-y-4">
+                            <a href="tel:8888852929" class="flex items-center gap-3 text-xl font-medium hover:underline">
+                                <span class="text-2xl">📱</span> 8888852929
+                            </a>
+                            <a href="tel:9168332393" class="flex items-center gap-3 text-xl font-medium hover:underline">
+                                <span class="text-2xl">📱</span> 9168332393
+                            </a>
+                        </div>
+                        <div class="mt-8">
+                            <h4 class="font-bold mb-2">📍 Address</h4>
+                            <p>17/151 Near Uday Urban Store<br>Gokhale Nagar</p>
+                        </div>
+                    </div>
+                    <div class="bg-white p-8 rounded-2xl shadow-lg">
+                        <h3 class="text-xl font-bold mb-6">🕐 Quick Info</h3>
+                        <div class="space-y-4">
+                            <div class="flex items-center gap-3">
+                                <span class="text-2xl">⏱️</span>
+                                <div>
+                                    <p class="font-medium">Preparation Time</p>
+                                    <p class="text-gray-500 text-sm">15-20 minutes</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-3">
+                                <span class="text-2xl">💳</span>
+                                <div>
+                                    <p class="font-medium">Payment</p>
+                                    <p class="text-gray-500 text-sm">All online payments accepted</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-3">
+                                <span class="text-2xl">📦</span>
+                                <div>
+                                    <p class="font-medium">Bulk Orders</p>
+                                    <p class="text-gray-500 text-sm">Biryani by KG available</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-3">
+                                <span class="text-2xl">🎟️</span>
+                                <div>
+                                    <p class="font-medium">Monthly Mess</p>
+                                    <p class="text-gray-500 text-sm">30 & 60 coupons available</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="bg-gray-900 text-white py-12 px-4">
+            <div class="max-w-7xl mx-auto">
+                <div class="grid md:grid-cols-3 gap-8 mb-8">
+                    <div>
+                        <div class="flex items-center gap-2 mb-4">
+                            <div class="w-10 h-10 gradient-bg rounded-full flex items-center justify-center">
+                                <span class="text-xl">🍛</span>
+                            </div>
+                            <span class="text-xl font-bold">Rangeen</span>
+                        </div>
+                        <p class="text-gray-400 text-sm">Authentic Indian cuisine with love</p>
+                    </div>
+                    <div>
+                        <h4 class="font-bold mb-4">Quick Links</h4>
+                        <div class="space-y-2">
+                            <button onclick="scrollToSection('home')" class="block text-gray-400 hover:text-white">Home</button>
+                            <button onclick="scrollToSection('menu')" class="block text-gray-400 hover:text-white">Menu</button>
+                            <button onclick="scrollToSection('about')" class="block text-gray-400 hover:text-white">About</button>
+                            <button onclick="scrollToSection('contact')" class="block text-gray-400 hover:text-white">Contact</button>
+                        </div>
+                    </div>
+                    <div>
+                        <h4 class="font-bold mb-4">Extra Charges</h4>
+                        <p class="text-gray-400 text-sm">All Kolhapuri dishes: ₹10 extra</p>
+                        <p class="text-gray-400 text-sm">Rice parcel: ₹5 extra</p>
+                    </div>
+                </div>
+                <div class="border-t border-gray-800 pt-8 text-center text-gray-500 text-sm">
+                    © 2025 Rangeen Restaurant. All rights reserved.
+                </div>
+            </div>
+        </footer>
+
+        <!-- Floating WhatsApp Button -->
+        <a href="https://wa.me/918888852929" target="_blank" class="fixed bottom-24 right-4 md:bottom-8 bg-green-500 text-white w-14 h-14 rounded-full flex items-center justify-center shadow-lg hover:bg-green-600 transition floating-btn z-40">
+            <span class="text-2xl">💬</span>
+        </a>
+
+        <!-- Mobile Cart Button -->
+        ${getCartCount() > 0 ? `
+            <button onclick="toggleCart()" class="md:hidden fixed bottom-4 left-4 right-4 bg-gradient-to-r from-orange-500 to-red-500 text-white py-4 rounded-xl flex items-center justify-center gap-3 shadow-xl z-40">
+                <span class="text-xl">🛒</span>
+                <span class="font-bold">${getCartCount()} items • ₹${getCartTotal()}</span>
+                <span>→</span>
+            </button>
+        ` : ''}
+
+        <!-- Cart Sidebar -->
+        <div class="fixed inset-0 z-50 ${cartOpen ? '' : 'pointer-events-none'}">
+            <div class="absolute inset-0 bg-black/50 transition-opacity ${cartOpen ? 'opacity-100' : 'opacity-0'}" onclick="toggleCart()"></div>
+            <div class="absolute right-0 top-0 bottom-0 w-full max-w-md bg-white shadow-xl transform transition-transform ${cartOpen ? 'translate-x-0' : 'translate-x-full'}">
+                <div class="flex flex-col h-full">
+                    <div class="p-4 border-b flex items-center justify-between bg-gradient-to-r from-orange-500 to-red-500 text-white">
+                        <h2 class="text-xl font-bold">Your Cart</h2>
+                        <button onclick="toggleCart()" class="text-2xl hover:opacity-75">✕</button>
+                    </div>
+                    <div class="flex-1 overflow-y-auto p-4">
+                        ${cart.length === 0 ? `
+                            <div class="text-center py-12">
+                                <div class="text-6xl mb-4">🛒</div>
+                                <p class="text-gray-500">Your cart is empty</p>
+                                <button onclick="toggleCart()" class="mt-4 text-orange-500 font-medium">Browse Menu</button>
+                            </div>
+                        ` : `
+                            <div class="space-y-4">
+                                ${cart.map(item => `
+                                    <div class="flex items-center gap-3 bg-gray-50 p-3 rounded-xl">
+                                        <span class="w-4 h-4 border-2 ${item.veg ? 'border-green-500' : 'border-red-500'} rounded-sm flex items-center justify-center">
+                                            <span class="w-2 h-2 rounded-full ${item.veg ? 'bg-green-500' : 'bg-red-500'}"></span>
+                                        </span>
+                                        <div class="flex-1">
+                                            <p class="font-medium text-sm">${item.name}</p>
+                                            <p class="text-orange-500 font-bold">₹${item.price * item.quantity}</p>
+                                        </div>
+                                        <div class="flex items-center gap-2">
+                                            <button onclick="updateQuantity('${item.name}', -1)" class="w-8 h-8 bg-gray-200 rounded-full flex items-center justify-center hover:bg-gray-300">−</button>
+                                            <span class="w-8 text-center font-medium">${item.quantity}</span>
+                                            <button onclick="updateQuantity('${item.name}', 1)" class="w-8 h-8 bg-orange-500 text-white rounded-full flex items-center justify-center hover:bg-orange-600">+</button>
+                                        </div>
+                                        <button onclick="removeFromCart('${item.name}')" class="text-red-500 hover:text-red-700">🗑️</button>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        `}
+                    </div>
+                    ${cart.length > 0 ? `
+                        <div class="p-4 border-t bg-gray-50">
+                            <div class="flex justify-between items-center mb-4">
+                                <span class="font-bold text-lg">Total</span>
+                                <span class="font-bold text-2xl text-orange-500">₹${getCartTotal()}</span>
+                            </div>
+                            <button onclick="orderViaWhatsApp()" class="w-full bg-green-500 text-white py-3 rounded-xl font-bold flex items-center justify-center gap-2 hover:bg-green-600 transition mb-2">
+                                💬 Order via WhatsApp
+                            </button>
+                            <a href="tel:8888852929" class="w-full bg-gradient-to-r from-orange-500 to-red-500 text-white py-3 rounded-xl font-bold flex items-center justify-center gap-2 hover:shadow-lg transition block text-center">
+                                📞 Call to Order
+                            </a>
+                        </div>
+                    ` : ''}
+                </div>
+            </div>
+        </div>
+    `;
+}
+
+// Initial render
+render();
+</script>
+
+</body>
+</html>
